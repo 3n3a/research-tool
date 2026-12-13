@@ -1,41 +1,23 @@
 {
   "name": "research-tool",
-  "version": "2.2.0",
-  "scripts": {
-    "ng": "ng",
-    "prestart": "kill-port 4200",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
+  "version": "3.0.0",
   "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
   "dependencies": {
-    "@angular/cdk": "^21.2.14",
-    "@angular/common": "^21.2.18",
-    "@angular/compiler": "^21.2.18",
-    "@angular/core": "^21.2.18",
-    "@angular/forms": "^21.2.18",
-    "@angular/platform-browser": "^21.2.18",
-    "@angular/router": "^21.2.18",
-    "@primeuix/themes": "^2.0.3",
-    "primeicons": "^8.0.0",
-    "primeng": "^21.1.9",
-    "rxjs": "~7.8.2",
-    "tailwindcss-primeui": "^0.6.1",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.16.2"
+    "frame-css": "github:3n3a/frame-css#v1.1.0",
+    "frame-js": "github:3n3a/frame-js#v1.1.0"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.19",
-    "@angular/cli": "^21.2.19",
-    "@angular/compiler-cli": "^21.2.18",
-    "autoprefixer": "^10.4.21",
-    "jsdom": "^30.0.1",
-    "kill-port": "^2.0.1",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.19",
-    "typescript": "~5.9.3",
-    "vitest": "^4.1.10"
+    "jsdom": "^31.3.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -2,9 +2,15 @@
 
 > Do Research Online. Simply.
 
-Angular 21 frontend for [research-tool-api](https://github.com/3n3a/research-tool-api). Built with
-PrimeNG 21 (Aura preset, customised in `src/app/themes/aura-standard.ts`) and Tailwind 3 utilities —
-there is no hand-written CSS in this project, and every `*.component.scss` is intentionally empty.
+Frontend for [research-tool-api](https://github.com/3n3a/research-tool-api). Vite and plain
+TypeScript on two in-house packages, no framework:
+
+- **[frame-js](https://github.com/3n3a/frame-js)**: DOM helpers, the `HistoryRouter` and `Page`s,
+  and the `http`, `store`, `form`/`field`, `table` and `dialog` building blocks.
+- **[frame-css](https://github.com/3n3a/frame-css)**: tokens, app shell, layout, component styles
+  (buttons, forms, tables, tags, drawer) and the OpenMono font.
+
+App-specific styles are the few lines in `src/styles.css`. Light and dark mode follow the OS.
 
 ## Researching a domain
 
@@ -18,13 +24,16 @@ one lookup leads into the next:
 | `/app/ip` | `query` |
 | `/app/whois` | `domain` |
 
+Submitting a form navigates to the page's own url with the new parameters, so the url always holds the
+query, and back and forward step through earlier lookups.
+
 The drill-down paths:
 
 - **Subdomains → DNS.** Expand any row in the subdomains table to load that hostname's records
   inline. The record type select above the table controls which type is fetched (`A` by default) and
   reloads any row that is already open.
 - **DNS → IP.** `A` and `AAAA` values open an ip-information drawer in place. Everything that ends in
-  a hostname — `CNAME`, `DNAME`, `NS`, `PTR`, `MX`, `SRV` — links on to a dns lookup or a subdomain
+  a hostname (`CNAME`, `DNAME`, `NS`, `PTR`, `MX`, `SRV`) links on to a dns lookup or a subdomain
   search for that target.
 - **Subdomain liveness.** The DNS column tags each result as resolving (has an `A`/`AAAA` answer) or
   not. Only the page being shown is resolved, through the api's `/dns/resolve`, which caches answers
@@ -36,20 +45,40 @@ The drill-down paths:
   and the ip page links to the dns records and whois of the reverse-dns name.
 
 The backend drives every dropdown from its option endpoints, so new subdomain sources appear here
-without a frontend change. Subdomain searches default to the `all` preset.
+without a frontend change. Subdomain searches default to the `all` preset. The ip page looks up your
+own address when no `query` is given.
 
 The version in the top bar is `version` from `package.json`.
 
+## Code
+
+```
+src/main.ts         app shell, api status, router (pages under /app/)
+src/links.ts        deep links between the pages
+src/menu.ts         navigation
+src/api/            one module per api area, on a shared http client
+src/components/     dns and subdomain tables, ip and whois info, ip drawer, form helpers
+src/pages/          one Page per route; the url params are the query
+```
+
+Generic pieces (a table feature, a form control, an http option) belong in frame-js and frame-css,
+not here: see `.claude/skills/frame-js` and `.claude/skills/frame-css`.
+
 ## Development server
 
-The api base url comes from `src/environments/environment.development.ts` and defaults to
-`http://localhost:8000`, which is where `uv run fastapi dev` serves the backend. Start it first, then:
+The api base url is `VITE_API_URL` in `.env.development` and defaults to `http://localhost:8000`,
+which is where `uv run fastapi dev` serves the backend. Start it first, then:
 
 ```bash
-npm start
+npm install
+npm run dev
 ```
 
 Open `http://localhost:4200/`. The app reloads on every source change.
+
+To work on frame-js or frame-css at the same time, link the local checkouts
+(`npm install ../frame-js ../frame-css`) and run `npm run dev` in them; point `package.json` back to
+the `github:…#vX.Y.Z` refs before committing.
 
 ## Building
 
@@ -57,17 +86,13 @@ Open `http://localhost:4200/`. The app reloads on every source change.
 npm run build
 ```
 
-Build artifacts land in `dist/`. The production configuration is the default.
+Type-checks, then writes the site to `dist/`, using `VITE_API_URL` from `.env.production`. The host
+must answer every path under `/app/` with `index.html`.
 
 ## Running unit tests
 
-Tests run on [Vitest](https://vitest.dev) through the `@angular/build:unit-test` builder:
+Tests run on [Vitest](https://vitest.dev) with jsdom:
 
 ```bash
 npm test
 ```
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the
-[Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
